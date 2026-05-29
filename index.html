@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<!--
+  Formulaire frontoffice d'inscription à un événement.
+  Paramètres URL :
+    - eventId (requis) : identifiant numérique de la ligne dans la table Evenements de Grist
+  Exemple : index.html?eventId=3
+
+  Fichiers requis dans le même dossier :
+    - config.js  ← SEUL fichier à modifier (clé API, ID document)
+    - style.css
+    - app.js
+  Hébergeable sur n'importe quel serveur statique (WordPress, GitHub Pages, nginx…).
+-->
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inscription à l'événement</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════════════
+       Conteneur principal — rempli dynamiquement par app.js
+       ══════════════════════════════════════════════ -->
+  <div id="app" class="app-container">
+
+    <!-- État : chargement initial -->
+    <div id="state-loading" class="state" aria-live="polite">
+      <div class="spinner" aria-hidden="true"></div>
+      <p>Chargement de l'événement…</p>
+    </div>
+
+    <!-- État : erreur (événement non trouvé, lien invalide, etc.) -->
+    <div id="state-error" class="state hidden" aria-live="assertive" role="alert">
+      <div class="icon-error" aria-hidden="true">⚠️</div>
+      <h2>Une erreur est survenue</h2>
+      <p id="error-message">Impossible de charger les informations de l'événement.</p>
+    </div>
+
+    <!-- État : inscriptions pas encore ouvertes -->
+    <div id="state-not-open" class="state hidden" aria-live="polite">
+      <div class="icon-info" aria-hidden="true">🗓️</div>
+      <h2 id="event-name-not-open"></h2>
+      <p id="not-open-message"></p>
+    </div>
+
+    <!-- État : inscriptions closes -->
+    <div id="state-closed" class="state hidden" aria-live="polite">
+      <div class="icon-info" aria-hidden="true">🔒</div>
+      <h2 id="event-name-closed"></h2>
+      <p>Les inscriptions pour cet événement sont désormais closes.</p>
+    </div>
+
+    <!-- État : formulaire actif -->
+    <div id="state-form" class="state hidden">
+      <header class="event-header">
+        <h1 id="event-name-form"></h1>
+        <p id="event-details" class="event-details"></p>
+      </header>
+
+      <form id="registration-form" novalidate>
+        <fieldset>
+          <legend>Vos informations</legend>
+
+          <div class="field-group">
+            <label for="prenom">Prénom <span class="required" aria-hidden="true">*</span></label>
+            <input
+              type="text"
+              id="prenom"
+              name="prenom"
+              autocomplete="given-name"
+              required
+              maxlength="100"
+              aria-required="true"
+            />
+            <span class="field-error" id="prenom-error" role="alert"></span>
+          </div>
+
+          <div class="field-group">
+            <label for="nom">Nom <span class="required" aria-hidden="true">*</span></label>
+            <input
+              type="text"
+              id="nom"
+              name="nom"
+              autocomplete="family-name"
+              required
+              maxlength="100"
+              aria-required="true"
+            />
+            <span class="field-error" id="nom-error" role="alert"></span>
+          </div>
+
+          <div class="field-group">
+            <label for="etablissement">Établissement <span class="required" aria-hidden="true">*</span></label>
+            <input
+              type="text"
+              id="etablissement"
+              name="etablissement"
+              autocomplete="organization"
+              required
+              maxlength="200"
+              aria-required="true"
+            />
+            <span class="field-error" id="etablissement-error" role="alert"></span>
+          </div>
+
+          <div class="field-group">
+            <label for="email">Adresse e-mail <span class="required" aria-hidden="true">*</span></label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              autocomplete="email"
+              required
+              maxlength="200"
+              aria-required="true"
+            />
+            <span class="field-error" id="email-error" role="alert"></span>
+          </div>
+
+          <div class="field-group">
+            <label for="type_inscription">Type d'inscription <span class="required" aria-hidden="true">*</span></label>
+            <select id="type_inscription" name="type_inscription" required aria-required="true">
+              <option value="">— Sélectionner —</option>
+              <option value="adherent">Adhérent</option>
+              <option value="non-adherent">Non-adhérent</option>
+            </select>
+            <span class="field-error" id="type-error" role="alert"></span>
+          </div>
+        </fieldset>
+
+        <!-- Message d'erreur global (ex. doublon email) -->
+        <div id="form-error-global" class="form-error-global hidden" role="alert" aria-live="assertive"></div>
+
+        <button type="submit" id="submit-btn" class="btn-submit">
+          <span id="submit-label">S'inscrire</span>
+          <span id="submit-spinner" class="btn-spinner hidden" aria-hidden="true"></span>
+        </button>
+
+        <p class="required-note"><span class="required" aria-hidden="true">*</span> Champs obligatoires</p>
+      </form>
+    </div>
+
+    <!-- État : confirmation après soumission réussie -->
+    <div id="state-success" class="state hidden" aria-live="polite">
+      <div class="icon-success" aria-hidden="true">✅</div>
+      <h2>Inscription enregistrée !</h2>
+      <p id="success-intro"></p>
+      <div class="bc-instructions">
+        <h3>Prochaine étape : envoyer votre bon de commande</h3>
+        <p>
+          Pour confirmer votre inscription, vous devez envoyer votre bon de commande
+          à l'adresse suivante :
+        </p>
+        <p class="bc-email">
+          <strong id="bc-email-display"></strong>
+        </p>
+        <p class="bc-note">
+          Mentionnez votre nom, prénom et le nom de l'événement dans votre message.
+          Un e-mail de confirmation définitive vous sera envoyé dès réception et validation du bon de commande.
+        </p>
+      </div>
+      <p class="confirmation-note">
+        Un e-mail récapitulatif vient de vous être envoyé à <strong id="success-email-display"></strong>.
+      </p>
+    </div>
+
+  </div><!-- /#app -->
+
+  <!-- config.js doit être chargé AVANT app.js — c'est le seul fichier à modifier -->
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

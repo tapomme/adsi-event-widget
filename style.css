@@ -1,0 +1,243 @@
+/*
+ * style.css — Formulaire d'inscription événement
+ * Design responsive, sobre, accessible (contraste WCAG AA).
+ * Pas de dépendance externe.
+ */
+
+/* ── Variables ─────────────────────────────────────────────────────────── */
+:root {
+  --color-primary:      #1a56db;   /* bleu action */
+  --color-primary-dark: #1245b5;
+  --color-error:        #c0392b;
+  --color-success:      #1a7a4a;
+  --color-text:         #1a1a2e;
+  --color-muted:        #6b7280;
+  --color-border:       #d1d5db;
+  --color-bg:           #f9fafb;
+  --color-card:         #ffffff;
+  --color-required:     #c0392b;
+
+  --radius:   8px;
+  --shadow:   0 2px 12px rgba(0,0,0,.08);
+  --max-width: 560px;
+}
+
+/* ── Reset minimal ──────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; }
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--color-bg);
+  color: var(--color-text);
+  min-height: 100vh;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 2rem 1rem 4rem;
+}
+
+/* ── Conteneur principal ────────────────────────────────────────────────── */
+.app-container {
+  background: var(--color-card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  width: 100%;
+  max-width: var(--max-width);
+  padding: 2rem 2.5rem;
+}
+
+/* ── États (loading, error, form, success…) ─────────────────────────────── */
+.state { padding: 1rem 0; }
+.state.hidden { display: none; }
+
+/* Loading */
+#state-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 3rem 0;
+  color: var(--color-muted);
+}
+.spinner {
+  width: 36px;
+  height: 36px;
+  border: 4px solid var(--color-border);
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Icônes d'état */
+.icon-error, .icon-info, .icon-success {
+  font-size: 2.5rem;
+  display: block;
+  margin-bottom: .75rem;
+}
+#state-error h2 { color: var(--color-error); margin-bottom: .5rem; }
+#state-success h2 { color: var(--color-success); margin-bottom: 1rem; }
+#state-not-open h2,
+#state-closed h2 { margin-bottom: .75rem; }
+
+/* ── En-tête événement ──────────────────────────────────────────────────── */
+.event-header {
+  margin-bottom: 1.75rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--color-border);
+}
+.event-header h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.event-details {
+  margin-top: .5rem;
+  color: var(--color-muted);
+  font-size: .9rem;
+}
+
+/* ── Formulaire ─────────────────────────────────────────────────────────── */
+fieldset {
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+legend {
+  font-weight: 600;
+  font-size: 1rem;
+  margin-bottom: 1.25rem;
+  color: var(--color-muted);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  font-size: .8rem;
+}
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: .3rem;
+  margin-bottom: 1.1rem;
+}
+label {
+  font-weight: 500;
+  font-size: .95rem;
+}
+.required { color: var(--color-required); }
+
+input[type="text"],
+input[type="email"],
+select {
+  padding: .6rem .85rem;
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius);
+  font-size: 1rem;
+  font-family: inherit;
+  color: var(--color-text);
+  background: #fff;
+  transition: border-color .15s, box-shadow .15s;
+  width: 100%;
+}
+input:focus,
+select:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(26,86,219,.15);
+}
+input[aria-invalid="true"],
+select[aria-invalid="true"] {
+  border-color: var(--color-error);
+}
+.field-error {
+  color: var(--color-error);
+  font-size: .85rem;
+  min-height: 1.1em;
+}
+
+/* Erreur globale formulaire */
+.form-error-global {
+  background: #fef2f2;
+  border: 1px solid #fca5a5;
+  border-radius: var(--radius);
+  color: var(--color-error);
+  padding: .75rem 1rem;
+  margin-bottom: 1rem;
+  font-size: .9rem;
+}
+.form-error-global.hidden { display: none; }
+
+/* Bouton soumission */
+.btn-submit {
+  width: 100%;
+  padding: .8rem 1rem;
+  background: var(--color-primary);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: .5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  transition: background .15s;
+}
+.btn-submit:hover:not(:disabled) { background: var(--color-primary-dark); }
+.btn-submit:disabled { opacity: .6; cursor: not-allowed; }
+
+.btn-spinner {
+  width: 18px;
+  height: 18px;
+  border: 2.5px solid rgba(255,255,255,.4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin .6s linear infinite;
+}
+.btn-spinner.hidden { display: none; }
+
+.required-note {
+  text-align: right;
+  font-size: .8rem;
+  color: var(--color-muted);
+  margin-top: .5rem;
+}
+
+/* ── Confirmation ───────────────────────────────────────────────────────── */
+#state-success p { margin-bottom: .75rem; line-height: 1.6; }
+.bc-instructions {
+  background: #eff6ff;
+  border-left: 4px solid var(--color-primary);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  padding: 1rem 1.25rem;
+  margin: 1.25rem 0;
+}
+.bc-instructions h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: .5rem;
+}
+.bc-instructions p { margin-bottom: .5rem; }
+.bc-email {
+  font-size: 1.1rem;
+  word-break: break-all;
+}
+.bc-note {
+  font-size: .85rem;
+  color: var(--color-muted);
+}
+.confirmation-note {
+  font-size: .9rem;
+  color: var(--color-muted);
+}
+
+/* ── Responsive (mobile ≤ 480 px) ──────────────────────────────────────── */
+@media (max-width: 480px) {
+  .app-container {
+    padding: 1.5rem 1.25rem;
+    border-radius: 0;
+    box-shadow: none;
+    min-height: 100vh;
+  }
+  body { padding: 0; align-items: stretch; }
+}
